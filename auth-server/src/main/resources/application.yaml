@@ -1,3 +1,33 @@
+server:
+  port: 9000
+  servlet:
+    session:
+      cookie:
+        name: MCP_AUTHORIZATION_SERVER_SESSIONID
+
 spring:
   application:
     name: auth-server
+  security:
+    oauth2:
+      authorizationserver:
+        issuer: ${AUTH_SERVER_ISSUER:http://localhost:9000}
+        client:
+          mcp-inspector:
+            token:
+              access-token-time-to-live: 1h
+            registration:
+              client-id: "mcp-inspector"
+              client-authentication-methods:
+                - "none"
+              authorization-grant-types:
+                - "authorization_code"
+                - "refresh_token"
+              redirect-uris:
+                - "http://localhost:6274/oauth/callback"
+              scopes:
+                - "schedule:read"
+                - "feedback:write"
+                - "admin:moderate"
+            require-proof-key: true
+            require-authorization-consent: true
