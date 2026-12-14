@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Knowledge Sharing Day — Schedule & Feedback</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 820px; margin: 2rem auto; padding: 0 1rem; color: #1f2937; }
+        .card { border: 1px solid #e5e7eb; border-radius: 8px; padding: 1.25rem; margin-bottom: 1.5rem; }
+        .meta { color: #6b7280; font-size: 0.9rem; margin-bottom: 0.5rem; }
+        .rating { font-weight: 600; color: #b45309; margin: 0.5rem 0; }
+        .comment { background: #f9fafb; border-left: 3px solid #3b82f6; padding: 0.5rem 0.75rem; margin-top: 0.5rem; }
+    </style>
+</head>
+<body>
+<h1>Knowledge Sharing Day</h1>
+<p class="meta">Conference schedule, ratings &amp; comments.</p>
+
+<div class="card" th:each="item : ${talks}">
+    <h2 th:text="${item.talkSummary.title}">Talk Title</h2>
+    <div class="meta">
+        <strong th:text="${item.talkSummary.speaker}">Speaker</strong> &bull;
+        <span th:text="${item.talkSummary.timeSlot}">Time</span> &bull;
+        <span th:text="${item.talkSummary.room}">Room</span> &bull;
+        ID: <code th:text="${item.talkSummary.id}">talk-1</code>
+    </div>
+    <p th:text="${item.talkSummary.description}">Description</p>
+
+    <div class="rating" th:if="${item.rating.totalRatings > 0}">
+        Rating: <span th:text="${item.rating.averageScore}">0.0</span> / 5
+        (<span th:text="${item.rating.totalRatings}">0</span> ratings)
+    </div>
+    <div class="meta" th:if="${item.rating.totalRatings == 0}">No ratings yet.</div>
+
+    <h4>Comments</h4>
+    <div class="meta" th:if="${#lists.isEmpty(item.comments)}">No comments yet.</div>
+    <div class="comment" th:each="c : ${item.comments}">
+        <strong th:text="${c.author}">author</strong>
+        <span class="meta">(id: <code th:text="${c.id}">1</code>)</span>:
+        <span th:text="${c.text}">Comment text</span>
+    </div>
+</div>
+</body>
+</html>

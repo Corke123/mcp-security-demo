@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: conference_db
+    environment:
+      POSTGRES_DB: conferencedb
+      POSTGRES_USER: conference-rw
+      POSTGRES_PASSWORD: conference-rw
+    ports:
+      - "5432:5432"
+    volumes:
+      - conference_pgdata:/var/lib/postgresql/data
+
+volumes:
+  conference_pgdata:
