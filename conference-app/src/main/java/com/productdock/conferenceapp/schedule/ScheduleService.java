@@ -6,6 +6,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 @Service
 @Transactional(readOnly = true)
@@ -21,6 +23,10 @@ public class ScheduleService {
         return talkRepository.findAll().stream()
                 .map(this::toSummary)
                 .toList();
+    }
+
+    public Optional<TalkSummary> findTalk(UUID talkId) {
+        return talkRepository.findById(talkId).map(this::toSummary);
     }
 
     private TalkSummary toSummary(Talk talk) {

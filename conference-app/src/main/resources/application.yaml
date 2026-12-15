@@ -8,3 +8,9 @@ spring:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/conferencedb}
     username: ${DB_USERNAME:conference-rw}
     password: ${DB_PASSWORD:conference-rw}
+  ai:
+    mcp:
+      server:
+        name: conference-mcp-server
+        version: 1.0.0
+        protocol: modern
