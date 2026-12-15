@@ -7,6 +7,7 @@ import com.productdock.conferenceapp.feedback.internal.RatingRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -29,7 +30,7 @@ public class FeedbackService {
             throw new IllegalArgumentException("Comment text must not be empty");
         }
 
-        Comment saved = commentRepository.save(Comment.create(talkId, attendeeId, text.trim()));
+        Comment saved = commentRepository.save(new Comment(null, talkId, attendeeId, text.trim(), Instant.now()));
         return toView(saved);
     }
 
@@ -52,7 +53,7 @@ public class FeedbackService {
     public void rateTalk(UUID talkId, String attendeeId, int score) {
         Rating rating = ratingRepository.findByTalkIdAndAttendeeId(talkId, attendeeId)
                 .map(existing -> existing.withScore(score))
-                .orElseGet(() -> Rating.create(talkId, attendeeId, score));
+                .orElseGet(() -> new Rating(null, talkId, attendeeId, score));
         ratingRepository.save(rating);
     }
 

@@ -14,10 +14,6 @@ public record Rating(@Id UUID id, UUID talkId, String attendeeId, int score) {
         }
     }
 
-    public static Rating create(UUID talkId, String attendeeId, int score) {
-        return new Rating(UUID.randomUUID(), talkId, attendeeId, score);
-    }
-
     public Rating withScore(int newScore) {
         return new Rating(id, talkId, attendeeId, newScore);
     }
