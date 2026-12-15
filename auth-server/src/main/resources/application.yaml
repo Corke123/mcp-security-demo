@@ -24,10 +24,9 @@ spring:
                 - "authorization_code"
                 - "refresh_token"
               redirect-uris:
-                - "http://localhost:6274/oauth/callback"
+                - "http://127.0.0.1:6274/oauth/callback"
               scopes:
                 - "schedule:read"
                 - "feedback:write"
                 - "admin:moderate"
             require-proof-key: true
-            require-authorization-consent: true
