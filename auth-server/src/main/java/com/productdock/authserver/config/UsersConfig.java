@@ -69,11 +69,15 @@ public class UsersConfig {
                 roleAllowedScopes.add("admin:moderate");
             }
 
-            Set<String> finalScopes = context.getAuthorizedScopes().stream()
+            Set<String> requestedOrAuthorized = context.getAuthorizedScopes().isEmpty()
+                    ? context.getRegisteredClient().getScopes()
+                    : context.getAuthorizedScopes();
+
+            Set<String> finalScopes = requestedOrAuthorized.stream()
                     .filter(roleAllowedScopes::contains)
                     .collect(Collectors.toCollection(LinkedHashSet::new));
 
-            context.getClaims().claim("scope", String.join(" ", finalScopes));
+            context.getClaims().claim("scope", finalScopes);
         };
     }
 }
