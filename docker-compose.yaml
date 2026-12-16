@@ -1,5 +1,16 @@
 services:
-  postgres:
+  postgres-auth:
+    image: postgres:17-alpine
+    container_name: auth_db
+    environment:
+      POSTGRES_DB: authdb
+      POSTGRES_USER: auth-rw
+      POSTGRES_PASSWORD: auth-rw
+    ports:
+      - "5433:5432"
+    volumes:
+      - auth_pgdata:/var/lib/postgresql/data
+  postgres-conference:
     image: postgres:17-alpine
     container_name: conference_db
     environment:
@@ -12,4 +23,5 @@ services:
       - conference_pgdata:/var/lib/postgresql/data
 
 volumes:
+  auth_pgdata:
   conference_pgdata:
