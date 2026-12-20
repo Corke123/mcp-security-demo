@@ -73,7 +73,9 @@ public class UsersConfig {
                     ? context.getRegisteredClient().getScopes()
                     : context.getAuthorizedScopes();
 
-            Set<String> finalScopes = requestedOrAuthorized.stream()
+            Set<String> finalScopes = requestedOrAuthorized.isEmpty()
+                    ? roleAllowedScopes
+                    : requestedOrAuthorized.stream()
                     .filter(roleAllowedScopes::contains)
                     .collect(Collectors.toCollection(LinkedHashSet::new));
 

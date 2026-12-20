@@ -1,9 +1,14 @@
 package com.productdock.authserver.config;
 
+import org.springaicommunity.mcp.security.common.url.DefaultUrlValidator;
+import org.springaicommunity.mcp.security.common.url.UrlValidator;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.config.annotation.web.configurers.oauth2.server.authorization.DelegatingRegisteredClientRepository;
+import org.springframework.security.config.annotation.web.configurers.oauth2.server.authorization.client.metadata.ClientIdMetadataDocumentRegisteredClientRepository;
+import org.springframework.security.config.annotation.web.configurers.oauth2.server.authorization.client.metadata.DefaultClientMetadataValidator;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
 import org.springframework.security.oauth2.core.ClientAuthenticationMethod;
 import org.springframework.security.oauth2.server.authorization.JdbcOAuth2AuthorizationConsentService;
@@ -17,14 +22,24 @@ import org.springframework.security.oauth2.server.authorization.settings.ClientS
 import org.springframework.security.oauth2.server.authorization.settings.TokenSettings;
 
 import java.time.Duration;
+import java.util.List;
 import java.util.UUID;
 
 @Configuration
 public class PersistenceConfig {
 
+    private final UrlValidator urlValidator = new DefaultUrlValidator(true);
+
     @Bean
     RegisteredClientRepository registeredClientRepository(JdbcTemplate jdbcTemplate) {
-        return new JdbcRegisteredClientRepository(jdbcTemplate);
+        var cimdRepo = new ClientIdMetadataDocumentRegisteredClientRepository();
+        cimdRepo.setClientIdUrlValidator(this.urlValidator);
+        cimdRepo.setMetadataValidator(new DefaultClientMetadataValidator(this.urlValidator));
+
+        return new DelegatingRegisteredClientRepository(
+                List.of(cimdRepo),
+                new JdbcRegisteredClientRepository(jdbcTemplate)
+        );
     }
 
     @Bean
