@@ -1,7 +1,7 @@
 package com.productdock.authserver.config;
 
+import com.productdock.authserver.scope.ScopeValidator;
 import org.springaicommunity.mcp.security.authorizationserver.config.LocalhostWildcardPortValidator;
-import org.springaicommunity.mcp.security.authorizationserver.config.McpAuthorizationServerConfigurer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
@@ -14,8 +14,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
 
-import static org.springframework.security.oauth2.server.authorization.authentication.OAuth2AuthorizationCodeRequestAuthenticationValidator.DEFAULT_SCOPE_VALIDATOR;
-
+import static org.springaicommunity.mcp.security.authorizationserver.config.McpAuthorizationServerConfigurer.mcpAuthorizationServer;
 
 @Configuration
 @EnableWebSecurity
@@ -23,27 +22,27 @@ public class SecurityConfig {
 
     @Bean
     SecurityFilterChain authorizationServerSecurityFilterChain(HttpSecurity http) {
-        var requestValidator = new LocalhostWildcardPortValidator().andThen(DEFAULT_SCOPE_VALIDATOR);
+        // Claude Code redirects to http://localhost:<random port>, so allow any localhost port
+        var requestValidator = new LocalhostWildcardPortValidator().andThen(new ScopeValidator());
 
         return http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/error").permitAll()
                         .anyRequest().authenticated())
-                .with(McpAuthorizationServerConfigurer.mcpAuthorizationServer(), mcpAuthServer -> mcpAuthServer
+                .with(mcpAuthorizationServer(), mcp -> mcp
+                        .dynamicClientRegistration(false)
+                        .cimd(true)
+                        // The validator is needed twice: the MCP configurer sets it on the authorization
+                        // provider, the endpoint setting also applies it to the pre-validation filter
+                        .authorizationCodeRequestValidator(requestValidator)
                         .authorizationServer(authServer -> authServer
                                 .oidc(Customizer.withDefaults())
                                 // Configures both the pre-validation filter and the auth provider (Spring Security 7.2+)
-                                .authorizationEndpoint(oAuth2AuthorizationEndpointConfigurer -> oAuth2AuthorizationEndpointConfigurer
-                                        .authorizationCodeRequestAuthenticationValidator(requestValidator))
-                        )
-                        // Claude Code uses `localhost` for the domain of its redirect_uris
-                        .authorizationCodeRequestValidator(requestValidator)
-                        .dynamicClientRegistration(false)
-                        .cimd(true))
+                                .authorizationEndpoint(endpoint -> endpoint
+                                        .authorizationCodeRequestAuthenticationValidator(requestValidator))))
                 .formLogin(Customizer.withDefaults())
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .build();
-
     }
 
     @Bean
@@ -56,7 +55,6 @@ public class SecurityConfig {
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);
-
         return source;
     }
 }

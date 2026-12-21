@@ -17,7 +17,6 @@ public class FeedbackMcpTools {
     private final FeedbackService feedbackService;
     private final CurrentAttendee currentAttendee;
 
-
     public FeedbackMcpTools(FeedbackService feedbackService, CurrentAttendee currentAttendee) {
         this.feedbackService = feedbackService;
         this.currentAttendee = currentAttendee;
