@@ -24,6 +24,9 @@ public class UsersConfig {
     public static final String ROLE_ATTENDEE = "ATTENDEE";
     public static final String ROLE_ORGANIZER = "ORGANIZER";
 
+    public static final Set<String> OIDC_SCOPES = Set.of("openid", "profile");
+    public static final Set<String> ALL_RESOURCE_SCOPES = Set.of("schedule:read", "feedback:write", "admin:moderate");
+
     @Bean
     UserDetailsService userDetailsService() {
         UserDetails marko = User.withUsername("marko")
@@ -56,30 +59,37 @@ public class UsersConfig {
                 return;
             }
 
-            Set<String> roles = principal.getAuthorities().stream()
-                    .map(GrantedAuthority::getAuthority)
-                    .collect(Collectors.toSet());
+            Set<String> roleAllowedScopes = resourceScopesFor(principal);
 
-            Set<String> roleAllowedScopes = new LinkedHashSet<>();
-            if (roles.contains(ROLE_PREFIX + ROLE_ATTENDEE)) {
-                roleAllowedScopes.add("schedule:read");
-                roleAllowedScopes.add("feedback:write");
-            }
-            if (roles.contains(ROLE_PREFIX + ROLE_ORGANIZER)) {
-                roleAllowedScopes.add("admin:moderate");
-            }
+            Set<String> requestedResourceScopes = context.getAuthorizedScopes().stream()
+                    .filter(ALL_RESOURCE_SCOPES::contains)
+                    .collect(Collectors.toCollection(LinkedHashSet::new));
 
-            Set<String> requestedOrAuthorized = context.getAuthorizedScopes().isEmpty()
-                    ? context.getRegisteredClient().getScopes()
-                    : context.getAuthorizedScopes();
+            Set<String> effectiveRequested = requestedResourceScopes.isEmpty()
+                    ? Set.of("schedule:read")
+                    : requestedResourceScopes;
 
-            Set<String> finalScopes = requestedOrAuthorized.isEmpty()
-                    ? roleAllowedScopes
-                    : requestedOrAuthorized.stream()
+            Set<String> finalScopes = effectiveRequested.stream()
                     .filter(roleAllowedScopes::contains)
                     .collect(Collectors.toCollection(LinkedHashSet::new));
 
             context.getClaims().claim("scope", finalScopes);
         };
+    }
+
+    public static Set<String> resourceScopesFor(Authentication principal) {
+        Set<String> roles = principal.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .collect(Collectors.toSet());
+
+        Set<String> allowed = new LinkedHashSet<>();
+        if (roles.contains(ROLE_PREFIX + ROLE_ATTENDEE)) {
+            allowed.add("schedule:read");
+            allowed.add("feedback:write");
+        }
+        if (roles.contains(ROLE_PREFIX + ROLE_ORGANIZER)) {
+            allowed.add("admin:moderate");
+        }
+        return allowed;
     }
 }

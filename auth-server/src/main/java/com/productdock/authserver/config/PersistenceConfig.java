@@ -72,6 +72,7 @@ public class PersistenceConfig {
                         .scope("admin:moderate")
                         .clientSettings(ClientSettings.builder()
                                 .requireProofKey(true)
+                                .requireAuthorizationConsent(true)
                                 .build())
                         .tokenSettings(TokenSettings.builder()
                                 .accessTokenTimeToLive(Duration.ofHours(1))
