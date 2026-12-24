@@ -6,5 +6,5 @@ import org.springframework.data.relational.core.mapping.Table;
 import java.util.UUID;
 
 @Table("talks")
-public record Talk(@Id UUID id, String title, String speaker, String timeSlot, String room, String description) {
+public record Talk(@Id UUID id, String title, String speaker, String timeSlot, String description) {
 }

@@ -1,10 +1,18 @@
-INSERT INTO talks (id, title, speaker, time_slot, room, description)
-VALUES ('11111111-1111-4111-8111-111111111111', 'Securing MCP Servers with OAuth 2.1', 'Marko', '10:00 - 10:45',
-        'Main Hall',
-        'Deep dive into RFC 9728, PKCE, RFC 8707 audience binding, and per-tool authorization in Spring Boot.'),
-       ('22222222-2222-4222-8222-222222222222', 'Modular Monoliths with Spring Modulith', 'Ana', '11:00 - 11:45',
-        'Room B',
-        'Enforcing DDD bounded contexts inside a single Spring Boot deployment.'),
-       ('33333333-3333-4333-8333-333333333333', 'Running Local AI Agents with Ollama', 'Ivan', '13:30 - 14:15',
-        'Main Hall',
-        'Practical patterns for tool-calling local models with zero cloud API keys.');
+INSERT INTO talks (id, title, speaker, time_slot, description)
+VALUES ('11111111-1111-4111-8111-111111111111', 'Dockyard Fail Compilation', 'Lazarela Antonijevic', '09:40 - 10:10',
+        'Ko radi taj i grijesi, pa tako i mi. U posljednje vrijeme kako se dosta radilo na Dockyard-u (refaktorisanje, spajanje aplikacija, novi feature-i, itd.) desavalo se nekoliko puta da release na produkciju ne prodje onako kako je zamisljeno odnosno da aplikacija prestane da radi. Ova prezentacija je bas o tim greskama, sta je poslo po zlu, kako smo reagovali i sta smo iz toga naucili.'),
+       ('22222222-2222-4222-8222-222222222222', 'Securing the Model Context Protocol with OAuth 2.1', 'Bojan Coric',
+        '10:10 - 10:40',
+        'The Model Context Protocol (MCP) has rapidly become the standard interface for connecting AI agents to external tools and enterprise data. But as teams move from local prototypes to remote, multi-user MCP servers, traditional authentication assumptions break down. In this 30-minute technical talk, we will unpack how MCP works under the hood, trace how its security specification evolved into the stateless 2026 standard, and compare traditional web app OAuth with MCP''s dynamic OAuth 2.1 flow.'),
+       ('33333333-3333-4333-8333-333333333333', 'When the OS Uses Your App: AI Agents on Mobile apps', 'Srdjan Djuric',
+        '10:55 - 11:25',
+        'Siri and Gemini are learning to use apps on behalf of the user. There are two ways they do it: the app offers functions the AI can call, like an API (Android AppFunctions, iOS App Intents), or the AI uses the app''s screen like a person would (Android Computer Control). We''ll look at how both work under the hood, step by step, which AI concepts power them, where iOS and Android stand today, and what Apple''s and Google''s rules allow.'),
+       ('44444444-4444-4444-8444-444444444444', 'Kako smo integrisali AI u Dockyard design-development proces',
+        'Jovana Romcevic', '11:25 - 11:55',
+        'Kroz development novog modula u sklopu Dockyard-a, Feedback cemo vidjeti na kojim mjestima je AI integracija (Claude) imala smisla i kako smo to uradili. Fokus ove prezentacije je na dijelu procesa od stakeholder requirement liste, preko dizajna i specifikacija za developere. Prezentacija se najvise bavi saradnjom i komunikacijom izmedju dizajnera i developera.'),
+       ('55555555-5555-4555-8555-555555555555', 'Beyond Coding Assistants: Enter the Agent Swarm', 'Nemanja Maric',
+        '13:00 - 13:30',
+        'AI is evolving beyond individual coding assistants. Discover how autonomous AI agents collaborate, delegate tasks, work in parallel, and collectively analyze, design, develop, review, and test software, transforming the way we build software.'),
+       ('66666666-6666-4666-8666-666666666666', 'Što me nije ubilo na projektu, zakon je koji ima ime :)',
+        'Marija Sobot Babic', '13:30 - 14:00',
+        'Skoro svaki problem koji sretnemo na poslu ima ime, a neki je čak i poznat ili manje poznat zakon u softverskom inženjeringu. Kratka tura kroz zakone softverskog inženjerstva, po osvrtu na knjigu dr Milana Milanovića.');

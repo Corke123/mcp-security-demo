@@ -4,7 +4,6 @@ CREATE TABLE talks
     title       VARCHAR(255) NOT NULL,
     speaker     VARCHAR(255) NOT NULL,
     time_slot   VARCHAR(255) NOT NULL,
-    room        VARCHAR(255) NOT NULL,
     description VARCHAR(1000)
 );
 

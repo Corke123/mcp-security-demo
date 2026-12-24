@@ -35,7 +35,6 @@ public class ScheduleService {
                 talk.title(),
                 talk.speaker(),
                 talk.timeSlot(),
-                talk.room(),
                 talk.description()
         );
     }
