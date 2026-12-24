@@ -13,6 +13,7 @@ spring:
       resourceserver:
         jwt:
           issuer-uri: ${AUTH_SERVER_ISSUER:http://localhost:9000}
+          audiences: ${MCP_RESOURCE:http://localhost:8080/mcp}
   ai:
     mcp:
       server:

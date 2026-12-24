@@ -8,6 +8,7 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
@@ -15,6 +16,7 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
+import java.util.Objects;
 
 import static org.springaicommunity.mcp.security.server.config.McpServerOAuth2Configurer.mcpServerOAuth2;
 
@@ -24,16 +26,23 @@ import static org.springaicommunity.mcp.security.server.config.McpServerOAuth2Co
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http, OAuth2ResourceServerProperties resourceServer) {
+    SecurityFilterChain securityFilterChain(HttpSecurity http, OAuth2ResourceServerProperties resourceServer,
+                                            JwtDecoder jwtDecoder) {
+        var jwt = resourceServer.getJwt();
+        String issuer = Objects.requireNonNull(jwt.getIssuerUri(), "issuer-uri must be set");
+
         return http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/", "/talks/**", "/css/**", "/error").permitAll()
                         .anyRequest().authenticated())
                 .with(mcpServerOAuth2(), mcp -> mcp
-                        .authorizationServer(resourceServer.getJwt().getIssuerUri())
-                        // Accept only tokens issued for this server (RFC 8707 audience)
-                        .validateAudienceClaim(true))
+                        .authorizationServer(issuer)
+                        // Spring Boot's decoder checks the issuer and the audience from application.yaml
+                        .jwtDecoder(jwtDecoder)
+                        .protectedResourceMetadataCustomizer(metadata -> metadata
+                                .resource(jwt.getAudiences().getFirst())
+                                .authorizationServer(issuer)))
                 .addFilterAfter(new StepUpAuthorizationFilter(), BearerTokenAuthenticationFilter.class)
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(AbstractHttpConfigurer::disable)

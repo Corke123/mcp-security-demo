@@ -58,8 +58,9 @@ Wait for `Started AuthServerApplication`.
 
 Wait for `Started ConferenceAppApplication`.
 
-> The order matters. `conference-app` reads the authorization server metadata when it starts. If `auth-server` is not
-> running, it stops with `Unable to resolve the Configuration with the provided Issuer`.
+> The order does not matter. `conference-app` reads the authorization server metadata when it receives the first token,
+> not when it starts. If `auth-server` is not running at that moment, the call fails with `500`. Start `auth-server` and
+> try again.
 
 ## 2. Users, scopes and tools
 
