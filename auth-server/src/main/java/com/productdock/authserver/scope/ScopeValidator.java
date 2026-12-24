@@ -10,7 +10,6 @@ import org.springframework.security.oauth2.server.authorization.authentication.O
 import org.springframework.security.oauth2.server.authorization.authentication.OAuth2AuthorizationCodeRequestAuthenticationToken;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClient;
 
-import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -32,25 +31,13 @@ public class ScopeValidator implements Consumer<OAuth2AuthorizationCodeRequestAu
 
         // The validator also runs before login; check the user only once we know who it is.
         if (request.getPrincipal() instanceof Authentication user && TRUST_RESOLVER.isAuthenticated(user)) {
-            requireAllowed(request, userScopes(user), "User '%s'".formatted(user.getName()));
+            requireAllowed(request, Role.scopesOf(user), "User '%s'".formatted(user.getName()));
         }
     }
 
     /** Pre-registered clients declare their scopes; CIMD clients declare none and may ask for any. */
     private static Set<String> clientScopes(RegisteredClient client) {
-        return client.getScopes().isEmpty() ? allScopes() : client.getScopes();
-    }
-
-    private static Set<String> userScopes(Authentication user) {
-        Set<String> scopes = new HashSet<>(Scopes.OIDC);
-        scopes.addAll(Role.scopesOf(user));
-        return scopes;
-    }
-
-    private static Set<String> allScopes() {
-        Set<String> scopes = new HashSet<>(Scopes.OIDC);
-        scopes.addAll(Scopes.RESOURCE);
-        return scopes;
+        return client.getScopes().isEmpty() ? Scopes.RESOURCE : client.getScopes();
     }
 
     private static void requireAllowed(OAuth2AuthorizationCodeRequestAuthenticationToken request,

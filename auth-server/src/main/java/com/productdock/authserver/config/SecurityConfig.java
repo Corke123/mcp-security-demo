@@ -31,7 +31,6 @@ public class SecurityConfig {
                         // provider, the endpoint setting also applies it to the pre-validation filter
                         .authorizationCodeRequestValidator(requestValidator)
                         .authorizationServer(authServer -> authServer
-                                .oidc(Customizer.withDefaults())
                                 // Configures both the pre-validation filter and the auth provider (Spring Security 7.2+)
                                 .authorizationEndpoint(endpoint -> endpoint
                                         .authorizationCodeRequestAuthenticationValidator(requestValidator))))
