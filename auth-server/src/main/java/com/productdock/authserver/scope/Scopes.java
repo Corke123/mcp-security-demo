@@ -10,8 +10,6 @@ public final class Scopes {
 
     public static final Set<String> RESOURCE = Set.of(SCHEDULE_READ, FEEDBACK_WRITE, ADMIN_MODERATE);
 
-    public static final Set<String> OIDC = Set.of("openid", "profile");
-
     private Scopes() {
     }
 }

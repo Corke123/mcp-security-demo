@@ -2,7 +2,6 @@ package com.productdock.authserver.config;
 
 import com.productdock.authserver.scope.Scopes;
 import org.springaicommunity.mcp.security.common.url.DefaultUrlValidator;
-import org.springaicommunity.mcp.security.common.url.UrlValidator;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -33,10 +32,9 @@ public class ClientConfig {
 
     @Bean
     RegisteredClientRepository registeredClientRepository(JdbcTemplate jdbcTemplate) {
-        UrlValidator urlValidator = new DefaultUrlValidator(true);
         var cimdClients = new ClientIdMetadataDocumentRegisteredClientRepository();
-        cimdClients.setClientIdUrlValidator(urlValidator);
-        cimdClients.setMetadataValidator(new DefaultClientMetadataValidator(urlValidator));
+        // Allows http://localhost redirect URIs; the client ID itself must be a https URL
+        cimdClients.setMetadataValidator(new DefaultClientMetadataValidator(new DefaultUrlValidator(true)));
 
         return new DelegatingRegisteredClientRepository(
                 List.of(cimdClients),
