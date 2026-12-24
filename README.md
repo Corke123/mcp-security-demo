@@ -83,8 +83,8 @@ Each MCP tool needs one scope:
 Two different checks use these tables:
 
 - **The authorization server checks the user.** If the client asks for a scope that the user's role does not allow, the
-  server answers `invalid_scope` and does not show the consent screen. A client that asks for no scope gets
-  `schedule:read`.
+  server answers `invalid_scope` and does not show the consent screen. A client that asks for no scope also gets
+  `invalid_scope`, so no client can get a token that the user did not approve.
 - **The MCP server checks the token.** If the token does not have the scope that the tool needs, the server answers`403`
   with `insufficient_scope` and lists the scopes that a new token must have. The client can then ask the user to approve
   them.
@@ -107,8 +107,12 @@ claude mcp add --transport http conference-app http://localhost:8080/mcp
 claude mcp login conference-app
 ```
 
-The login opens a browser. Sign in as one of the demo users. There is no client ID to configure and no consent screen
-yet, because Claude Code does not ask for any scope at this point. The token gets `schedule:read` only.
+The login opens a browser. Sign in as one of the demo users and approve `schedule:read`. There is no client ID to
+configure. Claude Code finds the scope in the metadata of the MCP server (section 4, step 2). The token gets
+`schedule:read` only.
+
+The authorization server remembers what each user approved. The consent screen appears again only when the client asks
+for a new scope.
 
 Check the connection:
 
@@ -163,7 +167,7 @@ In the web page that opens:
 1. On the `conference-app` card, open **Settings**, then **OAuth Settings**.
 2. Set **Client ID** to `mcp-inspector`. Leave the other fields empty.
 3. Close the settings and turn on the switch on the card.
-4. Sign in as one of the demo users.
+4. Sign in as one of the demo users and approve `schedule:read`.
 
 The card shows **Connected** and **MCP 2026-07-28**.
 
@@ -191,7 +195,7 @@ The `401` tells the client where to find the Protected Resource Metadata.
 **2. Read the Protected Resource Metadata**
 
 ```bash
-curl -s http://localhost:8080/.well-known/oauth-protected-resource/mcp | jq '{resource, authorization_servers}'
+curl -s http://localhost:8080/.well-known/oauth-protected-resource/mcp | jq '{resource, authorization_servers, scopes_supported}'
 ```
 
 ```json
@@ -199,11 +203,15 @@ curl -s http://localhost:8080/.well-known/oauth-protected-resource/mcp | jq '{re
   "resource": "http://localhost:8080/mcp",
   "authorization_servers": [
     "http://localhost:9000"
+  ],
+  "scopes_supported": [
+    "schedule:read"
   ]
 }
 ```
 
-Now the client knows which authorization server to use.
+Now the client knows which authorization server to use and which scope to ask for at the first login. The other scopes
+are not listed here. The client learns about them from the `403` answer, when a tool needs one.
 
 **3. Read the authorization server metadata**
 
