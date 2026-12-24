@@ -85,7 +85,8 @@ Two different checks use these tables:
 - **The authorization server checks the user.** If the client asks for a scope that the user's role does not allow, the
   server answers `invalid_scope` and does not show the consent screen. A client that asks for no scope also gets
   `invalid_scope`, so no client can get a token that the user did not approve.
-- **The MCP server checks the token.** If the token does not have the scope that the tool needs, the server answers`403`
+- **The MCP server checks the token.** If the token does not have the scope that the tool needs, the server answers
+  `403`
   with `insufficient_scope` and lists the scopes that a new token must have. The client can then ask the user to approve
   them.
 
@@ -137,6 +138,7 @@ curl -s https://claude.ai/oauth/claude-code-client-metadata | jq
 {
   "client_id": "https://claude.ai/oauth/claude-code-client-metadata",
   "client_name": "Claude Code",
+  "client_uri": "https://claude.ai",
   "redirect_uris": [
     "http://localhost/callback",
     "http://127.0.0.1/callback"
@@ -145,8 +147,11 @@ curl -s https://claude.ai/oauth/claude-code-client-metadata | jq
     "authorization_code",
     "refresh_token"
   ],
-  "token_endpoint_auth_method": "none",
-  ...
+  "response_types": [
+    "code"
+  ],
+  "application_type": "native",
+  "token_endpoint_auth_method": "none"
 }
 ```
 
