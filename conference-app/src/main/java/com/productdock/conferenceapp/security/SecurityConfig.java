@@ -34,7 +34,9 @@ public class SecurityConfig {
                         .jwtDecoder(jwtDecoder)
                         .protectedResourceMetadataCustomizer(metadata -> metadata
                                 .resource(jwt.getAudiences().getFirst())
-                                .authorizationServer(issuer)))
+                                .authorizationServer(issuer)
+                                // Clients ask for this scope at login; the others come through step-up
+                                .scope(StepUpAuthorizationFilter.BASELINE_SCOPE)))
                 .addFilterAfter(new StepUpAuthorizationFilter(), BearerTokenAuthenticationFilter.class)
                 .csrf(AbstractHttpConfigurer::disable)
                 .build();

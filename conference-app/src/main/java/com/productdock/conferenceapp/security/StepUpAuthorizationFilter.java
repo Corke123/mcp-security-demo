@@ -30,7 +30,7 @@ import java.util.stream.Collectors;
 class StepUpAuthorizationFilter extends OncePerRequestFilter {
 
     private static final String SCOPE_AUTHORITY_PREFIX = "SCOPE_";
-    private static final String BASELINE_SCOPE = "schedule:read";
+    static final String BASELINE_SCOPE = "schedule:read";
 
     private static final Map<String, String> TOOL_SCOPES = Map.of(
             "list_talks", "schedule:read",
